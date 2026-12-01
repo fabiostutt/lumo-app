@@ -20,6 +20,7 @@ type ProfileScreenProps = {
   specialty: string | null;
   defaultDurationMinutes: number;
   defaultSessionType: string;
+  googleCalendarConnected: boolean;
 };
 
 const DURATION_OPTIONS = [30, 45, 50, 60, 90];
@@ -197,18 +198,42 @@ export default function ProfileScreen({
   specialty,
   defaultDurationMinutes,
   defaultSessionType,
+  googleCalendarConnected,
 }: ProfileScreenProps) {
   const router = useRouter();
   const [openSheet, setOpenSheet] = useState<
     "whatsapp" | "professionalName" | "specialty" | "duration" | "sessionType" | null
   >(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [connectingGoogle, setConnectingGoogle] = useState(false);
 
   async function handleSignOut() {
     setSigningOut(true);
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/login");
+  }
+
+  // Mesmo escopo/queryParams do login (src/app/login/page.tsx) — aqui serve
+  // tanto pra conectar quanto pra reconectar quem logou antes desse escopo
+  // existir. prompt=consent força a tela de consentimento a reaparecer mesmo
+  // pra quem já autorizou o app antes (sem isso o Google pode pular direto
+  // pro redirect sem emitir um novo refresh_token).
+  async function handleConnectGoogleCalendar() {
+    setConnectingGoogle(true);
+    const supabase = createClient();
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${siteUrl}/auth/callback?next=/profile`,
+        scopes: "openid email profile https://www.googleapis.com/auth/calendar.events",
+        queryParams: {
+          access_type: "offline",
+          prompt: "consent",
+        },
+      },
+    });
   }
 
   return (
@@ -253,6 +278,16 @@ export default function ProfileScreen({
           label="Profissão / Especialidade"
           value={specialty || "Adicionar"}
           onClick={() => setOpenSheet("specialty")}
+        />
+      </div>
+
+      <div className="flex w-full flex-col items-start gap-[var(--spacing-xs,8px)]">
+        <SectionTitle text="Integrações" />
+        <ProfileRow
+          label="Google Agenda"
+          value={googleCalendarConnected ? "Conectado" : "Conectar"}
+          onClick={handleConnectGoogleCalendar}
+          trailing={!connectingGoogle}
         />
       </div>
 

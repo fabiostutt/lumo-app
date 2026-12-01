@@ -18,9 +18,9 @@ export const FEATURE_LIVE: Record<ProFeature, boolean> = {
   // A recorrência já existe no app (ScheduleSessionForm + create-session) —
   // só falta o gate pro Free.
   recurrence: true,
-  // Ainda não existe a ação de enviar os detalhes da sessão pelo WhatsApp —
-  // trocar para true no commit que a entregar.
-  whatsapp_share: false,
+  // Envio manual pelo WhatsApp do próprio profissional (wa.me) — já pronto,
+  // sem depender de nenhuma verificação da Meta.
+  whatsapp_share: true,
   // Meta ainda não verificou a conta de negócios do WhatsApp — a automação
   // de confirmação/lembrete não está disponível pra ninguém ainda.
   whatsapp_automation: false,

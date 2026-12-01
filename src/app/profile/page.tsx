@@ -13,6 +13,14 @@ export default async function ProfilePage() {
 
   const profile = await getOrCreateProfile();
 
+  // Coluna não faz parte do tipo Profile compartilhado (só calendar.ts a usa
+  // hoje) — busca à parte, mesmo padrão que calendar.ts já usa pra esse campo.
+  const { data: googleTokenRow } = await supabase
+    .from("profiles")
+    .select("google_refresh_token")
+    .eq("id", user.id)
+    .single();
+
   return (
     <ProfileScreen
       name={user.user_metadata?.full_name ?? "Usuário"}
@@ -23,6 +31,7 @@ export default async function ProfilePage() {
       specialty={profile.specialty}
       defaultDurationMinutes={profile.default_duration_minutes}
       defaultSessionType={profile.default_session_type}
+      googleCalendarConnected={!!googleTokenRow?.google_refresh_token}
     />
   );
 }

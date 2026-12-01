@@ -49,7 +49,15 @@ export default function LoginPage() {
       provider: "google",
       options: {
         redirectTo: `${siteUrl}/auth/callback`,
-        scopes: "openid email profile",
+        // Escopo sensível (não restrito) do Calendar — necessário pra gerar o
+        // evento/link do Meet automaticamente. access_type=offline + prompt=consent
+        // são o que faz o Google devolver um refresh_token de verdade; sem isso
+        // a Supabase nunca recebe provider_refresh_token (ver auth/callback/route.ts).
+        scopes: "openid email profile https://www.googleapis.com/auth/calendar.events",
+        queryParams: {
+          access_type: "offline",
+          prompt: "consent",
+        },
       },
     });
   }

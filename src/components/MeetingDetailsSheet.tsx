@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Calendar, CircleAlert } from "lucide-react";
 import { AppXIcon, WhatsAppIcon, VideoIcon, CircleCheckIcon, CancelIcon } from "@/components/icons";
 import BottomSheet from "@/components/BottomSheet";
-import { buildWhatsAppShareUrl, buildWhatsAppReminderUrl } from "@/lib/whatsapp-links";
+import { buildWhatsAppShareUrl, buildWhatsAppReminderUrl, buildWhatsAppCancelledUrl } from "@/lib/whatsapp-links";
 import { useVocabulary } from "@/components/VocabularyProvider";
 import { useProGate } from "@/components/ProGateProvider";
 import { FEATURE_LIVE } from "@/lib/pro-gate";
@@ -204,7 +204,8 @@ export default function MeetingDetailsSheet({
                     meeting.clientWhatsapp!,
                     meeting.clientName,
                     meeting.meetingUrl!,
-                    meeting.time
+                    meeting.time,
+                    vocab.event(1)
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -264,7 +265,17 @@ export default function MeetingDetailsSheet({
             </button>
             {!isGoogle && canShareByWhatsApp ? (
               <a
-                href={buildWhatsAppReminderUrl(meeting.clientWhatsapp!, meeting.clientName, meeting.time)}
+                href={
+                  meeting.status === "cancelada"
+                    ? buildWhatsAppCancelledUrl(
+                        meeting.clientWhatsapp!,
+                        meeting.clientName,
+                        formatShortDate(meeting.date),
+                        meeting.time,
+                        vocab.event(1)
+                      )
+                    : buildWhatsAppReminderUrl(meeting.clientWhatsapp!, meeting.clientName, meeting.time, vocab.event(1))
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => onJoinCall?.(meeting.id)}
