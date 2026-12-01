@@ -3,16 +3,22 @@
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { Plus, GraduationCap, Calendar, Clock, Hourglass } from "lucide-react";
 import TextField from "@/components/TextField";
-import { AddUserIcon, WatchIcon } from "@/components/icons";
+import { AddUserIcon, WatchIcon, ScheduleIcon, PeopleIcon } from "@/components/icons";
 import { completeOnboardingAction, type CompleteOnboardingState } from "@/lib/actions/complete-onboarding";
 import { AREAS } from "@/lib/vocabulary";
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 6;
 
 // Mesma lista que alimenta o vocabulário adaptável (src/lib/vocabulary.ts) —
 // os labels dos chips precisam bater exatamente com AREAS pra gente saber
 // qual AreaId gravar em profiles.area a partir do que foi clicado aqui.
 const SPECIALTY_OPTIONS = AREAS.map((a) => a.label);
+
+// Passo 2 (como chamar a sessão) e passo 3 (como chamar quem é atendido) —
+// nesta rodada só a tela/navegação local; ainda não substituem o vocabulário
+// automático por área (ver src/lib/vocabulary.ts e o plano).
+const EVENT_WORD_OPTIONS = ["Sessão", "Consulta", "Atendimento", "Aula", "Reunião"];
+const PERSON_WORD_OPTIONS = ["Cliente", "Paciente", "Aluno", "Participante"];
 
 const WEEKDAY_OPTIONS: { code: string; label: string }[] = [
   { code: "mon", label: "SEG" },
@@ -36,6 +42,10 @@ type SavedProgress = {
   step: number;
   specialty: string | null;
   customSpecialty: string;
+  eventWord: string | null;
+  customEventWord: string;
+  personWord: string | null;
+  customPersonWord: string;
   weekendExpanded: boolean;
   workDays: string[];
   hoursFrom: string;
@@ -197,6 +207,12 @@ export default function OnboardingFlow() {
   const [specialty, setSpecialty] = useState<string | null>(null);
   const [customSpecialty, setCustomSpecialty] = useState("");
 
+  const [eventWord, setEventWord] = useState<string | null>(null);
+  const [customEventWord, setCustomEventWord] = useState("");
+
+  const [personWord, setPersonWord] = useState<string | null>(null);
+  const [customPersonWord, setCustomPersonWord] = useState("");
+
   const [weekendExpanded, setWeekendExpanded] = useState(false);
   const [workDays, setWorkDays] = useState<string[]>([]);
 
@@ -219,9 +235,13 @@ export default function OnboardingFlow() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as Partial<SavedProgress>;
-      if (typeof saved.step === "number" && saved.step >= 1 && saved.step <= 5) setStep(saved.step);
+      if (typeof saved.step === "number" && saved.step >= 1 && saved.step <= 7) setStep(saved.step);
       if (typeof saved.specialty === "string") setSpecialty(saved.specialty);
       if (typeof saved.customSpecialty === "string") setCustomSpecialty(saved.customSpecialty);
+      if (typeof saved.eventWord === "string") setEventWord(saved.eventWord);
+      if (typeof saved.customEventWord === "string") setCustomEventWord(saved.customEventWord);
+      if (typeof saved.personWord === "string") setPersonWord(saved.personWord);
+      if (typeof saved.customPersonWord === "string") setCustomPersonWord(saved.customPersonWord);
       if (typeof saved.weekendExpanded === "boolean") setWeekendExpanded(saved.weekendExpanded);
       if (Array.isArray(saved.workDays)) setWorkDays(saved.workDays);
       if (typeof saved.hoursFrom === "string") setHoursFrom(saved.hoursFrom);
@@ -240,6 +260,10 @@ export default function OnboardingFlow() {
         step,
         specialty,
         customSpecialty,
+        eventWord,
+        customEventWord,
+        personWord,
+        customPersonWord,
         weekendExpanded,
         workDays,
         hoursFrom,
@@ -251,7 +275,21 @@ export default function OnboardingFlow() {
     } catch {
       // localStorage indisponível — segue sem persistir, sem travar o fluxo
     }
-  }, [step, specialty, customSpecialty, weekendExpanded, workDays, hoursFrom, hoursTo, duration, customDuration]);
+  }, [
+    step,
+    specialty,
+    customSpecialty,
+    eventWord,
+    customEventWord,
+    personWord,
+    customPersonWord,
+    weekendExpanded,
+    workDays,
+    hoursFrom,
+    hoursTo,
+    duration,
+    customDuration,
+  ]);
 
   function clearSavedProgress() {
     try {
@@ -304,13 +342,15 @@ export default function OnboardingFlow() {
   }
 
   const step1Valid = !!specialty && (specialty !== "Outros" || customSpecialty.trim().length > 0);
-  const step2Valid = workDays.length > 0;
-  const step3Valid = !!hoursFrom && !!hoursTo;
-  const step4Valid = !!finalDuration && Number.isFinite(finalDuration) && finalDuration > 0;
+  const step2Valid = !!eventWord && (eventWord !== "Outros" || customEventWord.trim().length > 0);
+  const step3Valid = !!personWord && (personWord !== "Outros" || customPersonWord.trim().length > 0);
+  const step4Valid = workDays.length > 0;
+  const step5Valid = !!hoursFrom && !!hoursTo;
+  const step6Valid = !!finalDuration && Number.isFinite(finalDuration) && finalDuration > 0;
 
   const visibleWeekdays = weekendExpanded ? WEEKDAY_OPTIONS : WEEKDAY_OPTIONS.slice(0, 5);
 
-  if (step === 5) {
+  if (step === 7) {
     return (
       <div className="flex min-h-screen w-full flex-col justify-between gap-[var(--slot-gap-base,24px)] bg-[var(--surface-base,white)] px-[var(--screen-padding-base,16px)] py-[var(--screen-padding-large,24px)]">
         <StepperAndSkip step={TOTAL_STEPS} onSkip={handleFinalSkip} disabled={pending || finalSkipPending} />
@@ -372,7 +412,7 @@ export default function OnboardingFlow() {
 
   return (
     <div className="flex min-h-screen w-full flex-col justify-between gap-[var(--slot-gap-large,40px)] bg-[var(--surface-base,white)] px-[var(--screen-padding-base,16px)] py-[var(--screen-padding-large,24px)]">
-      {step === 1 || step === 2 || step === 3 || step === 4 ? (
+      {step === 1 || step === 2 || step === 3 || step === 4 || step === 5 || step === 6 ? (
         <StepperAndSkip step={step} onSkip={next} />
       ) : (
         <StepTrace step={step} />
@@ -408,6 +448,60 @@ export default function OnboardingFlow() {
         {step === 2 && (
           <>
             <IconBadge>
+              <ScheduleIcon size={24} className="text-[color:var(--content-base,#212121)]" />
+            </IconBadge>
+            <Title
+              title="Como você quer chamar as sessões?"
+              subtitle="Isso aparece em toda a sua agenda e nas mensagens pros seus clientes."
+            />
+            <div className="flex w-full flex-wrap items-start gap-[var(--spacing-xs,8px)]">
+              {EVENT_WORD_OPTIONS.map((opt) => (
+                <Pill key={opt} label={opt} selected={eventWord === opt} onClick={() => setEventWord(opt)} />
+              ))}
+              <Pill label="Outros" selected={eventWord === "Outros"} onClick={() => setEventWord("Outros")} />
+            </div>
+            {eventWord === "Outros" && (
+              <TextField
+                label="Escreva aqui"
+                name="customEventWord"
+                placeholder="Ex.: Terapia"
+                value={customEventWord}
+                onChange={setCustomEventWord}
+              />
+            )}
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <IconBadge>
+              <PeopleIcon size={24} className="text-[color:var(--content-base,#212121)]" />
+            </IconBadge>
+            <Title
+              title="Como você quer chamar quem você atende?"
+              subtitle="Usamos essa palavra em toda a agenda e nas mensagens que você manda."
+            />
+            <div className="flex w-full flex-wrap items-start gap-[var(--spacing-xs,8px)]">
+              {PERSON_WORD_OPTIONS.map((opt) => (
+                <Pill key={opt} label={opt} selected={personWord === opt} onClick={() => setPersonWord(opt)} />
+              ))}
+              <Pill label="Outros" selected={personWord === "Outros"} onClick={() => setPersonWord("Outros")} />
+            </div>
+            {personWord === "Outros" && (
+              <TextField
+                label="Escreva aqui"
+                name="customPersonWord"
+                placeholder="Ex.: Associado"
+                value={customPersonWord}
+                onChange={setCustomPersonWord}
+              />
+            )}
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <IconBadge>
               <Calendar size={24} className="text-[color:var(--content-base,#212121)]" />
             </IconBadge>
             <Title
@@ -441,7 +535,7 @@ export default function OnboardingFlow() {
           </>
         )}
 
-        {step === 3 && (
+        {step === 5 && (
           <>
             <IconBadge>
               <Clock size={24} className="text-[color:var(--content-base,#212121)]" />
@@ -477,7 +571,7 @@ export default function OnboardingFlow() {
           </>
         )}
 
-        {step === 4 && (
+        {step === 6 && (
           <>
             <IconBadge>
               <Hourglass size={24} className="text-[color:var(--content-base,#212121)]" />
@@ -517,7 +611,9 @@ export default function OnboardingFlow() {
             (step === 1 && !step1Valid) ||
             (step === 2 && !step2Valid) ||
             (step === 3 && !step3Valid) ||
-            (step === 4 && !step4Valid)
+            (step === 4 && !step4Valid) ||
+            (step === 5 && !step5Valid) ||
+            (step === 6 && !step6Valid)
           }
           onClick={next}
         />
