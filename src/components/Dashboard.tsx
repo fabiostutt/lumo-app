@@ -14,6 +14,7 @@ import {
   WhatsAppIcon,
   CircleCheckIcon,
   CancelIcon,
+  CoffeeCupIcon,
 } from "@/components/icons";
 import MeetingDetailsSheet, { type SessionStatus } from "@/components/MeetingDetailsSheet";
 import Disclaimer from "@/components/Disclaimer";
@@ -324,17 +325,12 @@ function WeekCalendar({
   );
 }
 
-// TODO: /components/icons.tsx precisa de um ícone "mailbox" permanente —
-// essa URL é hospedada pelo Figma e expira em ~7 dias.
-const MAILBOX_ICON_URL = "https://www.figma.com/api/mcp/asset/58416fac-4489-4ffd-a671-10a4c826218b.svg";
-
 export function ScheduleMeetingEmpty({ onSchedule }: { onSchedule?: () => void }) {
   const vocab = useVocabulary();
   return (
     <div className="flex w-full flex-col items-center gap-[var(--sheet-gap-base,16px)] rounded-[var(--sheet-border-radius-base,32px)] border-[length:var(--border-width-xxxs,0.5px)] border-solid border-[var(--border-subtle,#bdbdbd)] p-[var(--sheet-padding-base,24px)]">
       <div className="flex w-full flex-col items-center gap-[var(--numbers-padding-xs,8px)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={MAILBOX_ICON_URL} alt="" className="size-[48px]" />
+        <CoffeeCupIcon size={48} className="text-[color:var(--content-base,#212121)]" />
         <p className="w-full text-center font-[family-name:var(--typography-heading-h3-font-family)] font-[var(--typography-heading-h3-font-weight,600)] text-[length:var(--typography-heading-h3-font-size,20px)] leading-[var(--typography-heading-h3-line-height,28px)] tracking-[var(--typography-heading-h3-letter-spacing,-0.2px)] text-[color:var(--content-base,#212121)]">
           Hoje você está com o dia livre
         </p>
