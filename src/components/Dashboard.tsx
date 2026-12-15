@@ -330,7 +330,7 @@ export function ScheduleMeetingEmpty({ onSchedule }: { onSchedule?: () => void }
   return (
     <div className="flex w-full flex-col items-center gap-[var(--sheet-gap-base,16px)] rounded-[var(--sheet-border-radius-base,32px)] border-[length:var(--border-width-xxxs,0.5px)] border-solid border-[var(--border-subtle,#bdbdbd)] p-[var(--sheet-padding-base,24px)]">
       <div className="flex w-full flex-col items-center gap-[var(--numbers-padding-xs,8px)]">
-        <CoffeeCupIcon size={48} className="text-[color:var(--content-base,#212121)]" />
+        <CoffeeCupIcon size={48} className="text-[color:var(--feedback-information,#1c3c6c)]" />
         <p className="w-full text-center font-[family-name:var(--typography-heading-h3-font-family)] font-[var(--typography-heading-h3-font-weight,600)] text-[length:var(--typography-heading-h3-font-size,20px)] leading-[var(--typography-heading-h3-line-height,28px)] tracking-[var(--typography-heading-h3-letter-spacing,-0.2px)] text-[color:var(--content-base,#212121)]">
           Hoje você está com o dia livre
         </p>
