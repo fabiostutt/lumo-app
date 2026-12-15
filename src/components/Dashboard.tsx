@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Calendar, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Eye, Pencil, SearchX, VideoOff } from "lucide-react";
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, SearchX, VideoOff } from "lucide-react";
 import {
   EngineIcon,
   WatchIcon,
@@ -12,7 +12,6 @@ import {
   OptionsIcon,
   VideoIcon,
   WhatsAppIcon,
-  AppXIcon,
   CircleCheckIcon,
   CancelIcon,
 } from "@/components/icons";
@@ -22,7 +21,8 @@ import { useVocabulary } from "@/components/VocabularyProvider";
 import { getDashboardSummary } from "@/lib/vocabulary";
 import type { ServerDisclaimerTone } from "@/lib/disclaimer";
 import FilterMeetingsSheet, { MEETING_FILTER_LABELS, type MeetingFilter } from "@/components/FilterMeetingsSheet";
-import { buildWhatsAppReminderUrl } from "@/lib/whatsapp-links";
+import CalendarDayCell from "@/components/CalendarDayCell";
+import MeetingActionsMenu from "@/components/MeetingActionsMenu";
 
 const STATUS_CHIP_MAP: Record<
   SessionStatus,
@@ -96,31 +96,13 @@ function formatShortDate(iso: string) {
   return `${dd}/${mm}`;
 }
 
-// Altura/gap reais dos botões da stack do menu de ações (h-[40px] + gap de
-// --components-button-stack-gap-vertical, 8px) — usados aqui só pra estimar
-// a altura total do menu e decidir se ele cabe abaixo do botão ⋮.
-const ACTIONS_MENU_ITEM_HEIGHT = 40;
-const ACTIONS_MENU_GAP = 8;
-const ACTIONS_MENU_SCREEN_MARGIN = 16;
-
-function getActionsMenuStyle(anchor: DOMRect, clientWhatsapp?: string | null) {
-  const itemCount = 3 + (clientWhatsapp ? 1 : 0);
-  const menuHeight = itemCount * ACTIONS_MENU_ITEM_HEIGHT + (itemCount - 1) * ACTIONS_MENU_GAP;
-  const right = window.innerWidth - anchor.left + 16;
-  const fitsBelow = anchor.top + menuHeight + ACTIONS_MENU_SCREEN_MARGIN <= window.innerHeight;
-
-  return fitsBelow
-    ? { top: anchor.top, right }
-    : { bottom: window.innerHeight - anchor.bottom, right };
-}
-
-const WEEKDAY_LABELS = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"];
-const MONTH_LABELS = [
+export const WEEKDAY_LABELS = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"];
+export const MONTH_LABELS = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
 ];
 
-function toISO(d: Date) {
+export function toISO(d: Date) {
   return d.toISOString().slice(0, 10);
 }
 
@@ -186,7 +168,7 @@ type DashboardProps = {
   onToggleNotifications?: (meetingId: string, value: boolean) => void;
 };
 
-function SectionTitle({ text }: { text: string }) {
+export function SectionTitle({ text }: { text: string }) {
   return (
     <h2 className="font-[family-name:var(--typography-heading-h3-font-family)] font-[var(--typography-heading-h3-font-weight,600)] leading-[var(--typography-heading-h3-line-height,28px)] text-[color:var(--content-base,#212121)] text-[length:var(--typography-heading-h3-font-size,20px)] tracking-[var(--typography-heading-h3-letter-spacing,-0.2px)]">
       {text}
@@ -276,6 +258,7 @@ function WeekCalendar({
   onPrevWeek,
   onNextWeek,
   onSelectDay,
+  onOpenMonthly,
 }: {
   month: string;
   year: number;
@@ -283,6 +266,7 @@ function WeekCalendar({
   onPrevWeek?: () => void;
   onNextWeek?: () => void;
   onSelectDay?: (iso: string) => void;
+  onOpenMonthly?: () => void;
 }) {
   return (
     <div className="flex w-full flex-col gap-[var(--section-gap,4px)]">
@@ -290,6 +274,14 @@ function WeekCalendar({
         <div className="flex flex-1 items-center gap-[var(--spacing-xs,8px)] font-[family-name:var(--typography-label-small-font-family)] font-[var(--typography-label-small-font-weight,600)] text-[length:var(--typography-label-small-font-size,16px)] leading-[var(--typography-label-small-line-height,24px)] tracking-[var(--typography-label-small-letter-spacing,0px)]">
           <p className="text-[color:var(--content-base,#212121)]">{month}</p>
           <p className="text-[color:var(--content-strongest,#757575)]">{year}</p>
+          <button
+            type="button"
+            onClick={onOpenMonthly}
+            className="flex size-[48px] items-center justify-center rounded-[var(--border-radius-lg,16px)] bg-[var(--surface-base,white)]"
+            aria-label="Ver agenda mensal"
+          >
+            <ChevronDown size={24} strokeWidth={1.75} />
+          </button>
         </div>
         <button
           type="button"
@@ -324,34 +316,7 @@ function WeekCalendar({
             >
               {day.label}
             </p>
-            <button
-              type="button"
-              onClick={() => onSelectDay?.(day.iso)}
-              className={`flex w-[40px] flex-col items-center justify-center gap-[var(--spacing-xs,8px)] rounded-[var(--border-radius-lg,16px)] px-[var(--spacing-200,8px)] py-[var(--numbers-padding-xs,8px)] ${
-                day.selected ? "bg-[var(--surface-strongest,#212121)]" : ""
-              }`}
-            >
-              <p
-                className={`font-[family-name:var(--typography-label-small-font-family)] font-[var(--typography-label-small-font-weight,600)] text-[length:var(--typography-label-small-font-size,16px)] leading-[var(--typography-label-small-line-height,24px)] tracking-[var(--typography-label-small-letter-spacing,0px)] text-center ${
-                  day.selected
-                    ? "text-[color:var(--content-subtle,white)]"
-                    : "text-[color:var(--content-strongest,#757575)]"
-                }`}
-              >
-                {day.date}
-              </p>
-              <span
-                className={`rounded-[var(--border-radius-lg,16px)] ${
-                  day.selected
-                    ? "h-[4px] w-[16px] bg-[var(--content-subtle,white)]"
-                    : `size-[4px] ${
-                        day.hasEvent
-                          ? "bg-[var(--content-strongest,#757575)]"
-                          : "opacity-0"
-                      }`
-                }`}
-              />
-            </button>
+            <CalendarDayCell day={day} onSelect={onSelectDay} />
           </div>
         ))}
       </div>
@@ -363,7 +328,7 @@ function WeekCalendar({
 // essa URL é hospedada pelo Figma e expira em ~7 dias.
 const MAILBOX_ICON_URL = "https://www.figma.com/api/mcp/asset/58416fac-4489-4ffd-a671-10a4c826218b.svg";
 
-function ScheduleMeetingEmpty({ onSchedule }: { onSchedule?: () => void }) {
+export function ScheduleMeetingEmpty({ onSchedule }: { onSchedule?: () => void }) {
   const vocab = useVocabulary();
   return (
     <div className="flex w-full flex-col items-center gap-[var(--sheet-gap-base,16px)] rounded-[var(--sheet-border-radius-base,32px)] border-[length:var(--border-width-xxxs,0.5px)] border-solid border-[var(--border-subtle,#bdbdbd)] p-[var(--sheet-padding-base,24px)]">
@@ -502,7 +467,7 @@ function NextMeetingCard({
   );
 }
 
-function MeetingListItem({
+export function MeetingListItem({
   meeting,
   onOptions,
   isMenuOpen,
@@ -703,6 +668,7 @@ export default function Dashboard({
             onPrevWeek={handlePrevWeek}
             onNextWeek={handleNextWeek}
             onSelectDay={handleSelectDay}
+            onOpenMonthly={() => router.push("/agenda")}
           />
 
           {nextMeeting && selectedDate === todayIso && (
@@ -777,68 +743,13 @@ export default function Dashboard({
       />
 
       {actionsMenu && (
-        <>
-          <div
-            className="fixed inset-0 z-40 bg-[var(--overlay-base,#212121cc)] backdrop-blur-[4px]"
-            onClick={() => setActionsMenu(null)}
-          />
-          <div
-            className="fixed z-50 flex flex-col items-end gap-[var(--components-button-stack-gap-vertical,8px)]"
-            style={getActionsMenuStyle(actionsMenu.anchor, actionsMenu.meeting.clientWhatsapp)}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setSheetMeeting(actionsMenu.meeting);
-                setActionsMenu(null);
-              }}
-              className="flex h-[40px] items-center justify-center gap-[var(--button-gap,8px)] whitespace-nowrap rounded-[var(--button-border-radius-small,8px)] bg-[var(--button-tertiary-surface-enabled,#eee)] px-[var(--button-padding-small,12px)] text-[color:var(--button-tertiary-content-enabled,#212121)]"
-            >
-              <Eye size={24} strokeWidth={1.75} />
-              <span className="font-[family-name:var(--typography-label-medium-font-family)] font-[var(--typography-label-medium-font-weight,600)] text-[length:var(--typography-label-medium-font-size,18px)] leading-[var(--typography-label-medium-line-height,24px)] tracking-[var(--typography-label-medium-letter-spacing,0px)]">
-                Ver detalhes
-              </span>
-            </button>
-            {actionsMenu.meeting.clientWhatsapp && (
-              <a
-                href={buildWhatsAppReminderUrl(actionsMenu.meeting.clientWhatsapp, actionsMenu.meeting.clientName, actionsMenu.meeting.time)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setActionsMenu(null)}
-                className="flex h-[40px] items-center justify-center gap-[var(--button-gap,8px)] whitespace-nowrap rounded-[var(--button-border-radius-small,8px)] bg-[var(--button-tertiary-surface-enabled,#eee)] px-[var(--button-padding-small,12px)] text-[color:var(--button-tertiary-content-enabled,#212121)]"
-              >
-                <WhatsAppIcon size={24} />
-                <span className="font-[family-name:var(--typography-label-medium-font-family)] font-[var(--typography-label-medium-font-weight,600)] text-[length:var(--typography-label-medium-font-size,18px)] leading-[var(--typography-label-medium-line-height,24px)] tracking-[var(--typography-label-medium-letter-spacing,0px)]">
-                  Enviar notificação
-                </span>
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                const id = actionsMenu.meeting.id;
-                setActionsMenu(null);
-                handleEdit(id);
-              }}
-              className="flex h-[40px] items-center justify-center gap-[var(--button-gap,8px)] whitespace-nowrap rounded-[var(--button-border-radius-small,8px)] bg-[var(--button-secondary-surface-enabled,#fafafa)] px-[var(--button-padding-small,12px)] text-[color:var(--button-secondary-content-enabled,#212121)]"
-            >
-              <Pencil size={24} strokeWidth={1.75} />
-              <span className="font-[family-name:var(--typography-label-medium-font-family)] font-[var(--typography-label-medium-font-weight,600)] text-[length:var(--typography-label-medium-font-size,18px)] leading-[var(--typography-label-medium-line-height,24px)] tracking-[var(--typography-label-medium-letter-spacing,0px)]">
-                Editar sessão
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActionsMenu(null)}
-              className="flex h-[40px] items-center justify-center gap-[var(--button-gap,8px)] whitespace-nowrap rounded-[var(--button-border-radius-small,8px)] bg-[var(--button-secondary-surface-enabled,#fafafa)] px-[var(--button-padding-small,12px)] text-[color:var(--button-secondary-content-enabled,#212121)]"
-            >
-              <AppXIcon size={24} />
-              <span className="font-[family-name:var(--typography-label-medium-font-family)] font-[var(--typography-label-medium-font-weight,600)] text-[length:var(--typography-label-medium-font-size,18px)] leading-[var(--typography-label-medium-line-height,24px)] tracking-[var(--typography-label-medium-letter-spacing,0px)]">
-                Fechar
-              </span>
-            </button>
-          </div>
-        </>
+        <MeetingActionsMenu
+          meeting={actionsMenu.meeting}
+          anchor={actionsMenu.anchor}
+          onClose={() => setActionsMenu(null)}
+          onViewDetails={setSheetMeeting}
+          onEdit={handleEdit}
+        />
       )}
     </>
   );

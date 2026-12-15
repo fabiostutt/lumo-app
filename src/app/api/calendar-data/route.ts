@@ -18,8 +18,32 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const dateParam = searchParams.get("date");
+  const monthParam = searchParams.get("month");
+
+  if (monthParam) {
+    const [yearStr, monthStr] = monthParam.split("-");
+    const year = Number(yearStr);
+    const monthIndex = Number(monthStr) - 1;
+    const firstDay = new Date(year, monthIndex, 1);
+    const lastDay = new Date(year, monthIndex + 1, 0);
+
+    const { data: monthSessions, error: monthError } = await supabase
+      .from("sessions")
+      .select("date")
+      .eq("owner_id", user.id)
+      .gte("date", toISO(firstDay))
+      .lte("date", toISO(lastDay));
+
+    if (monthError) {
+      return NextResponse.json({ error: monthError.message }, { status: 500 });
+    }
+
+    const eventDates = Array.from(new Set((monthSessions ?? []).map((s) => s.date as string)));
+    return NextResponse.json({ eventDates });
+  }
+
   if (!dateParam) {
-    return NextResponse.json({ error: "missing date" }, { status: 400 });
+    return NextResponse.json({ error: "missing date or month" }, { status: 400 });
   }
 
   const selected = new Date(`${dateParam}T00:00:00`);
