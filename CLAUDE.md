@@ -46,9 +46,11 @@ In `ScheduleSessionForm.tsx`, the "Semanal" preset needs `date` filled in first 
 
 ### Billing (Stripe)
 
-`src/app/api/checkout/route.ts` creates a Stripe Checkout session for the authenticated user (`client_reference_id` = Supabase user id) and redirects to `/success` or `/pricing`.
+The active subscription flow is `/pricing` (`src/app/pricing/page.tsx`) → `/checkout` (`src/app/checkout/page.tsx`, an in-app Stripe Elements card form, no redirect) → `POST /api/checkout/intent` (`src/app/api/checkout/intent/route.ts`, creates/reuses the Stripe customer, attaches the payment method, and calls `stripe.subscriptions.create` with `payment_behavior: "default_incomplete"`) → `stripe.confirmCardPayment`/`confirmCardSetup` on the client → `/success`.
 
 `src/app/api/stripe/webhook/route.ts` handles `checkout.session.completed` / `customer.subscription.updated` / `customer.subscription.deleted` and writes subscription state onto the `profiles` table (matches `plan.ts`'s `Profile` type and is what `getEffectivePlan()` actually reads).
+
+**~~Rota de checkout duplicada~~ — resolvido.** Havia uma segunda rota, `src/app/api/checkout/route.ts`, que criava uma Stripe Checkout Session hospedada (`stripe.checkout.sessions.create` + redirect via `session.url`) — um fluxo mais antigo, de antes de existir a tela própria `/checkout` + `/api/checkout/intent` acima. Nenhum ponto do front-end chamava essa rota (confirmado por busca em todo `src/`), então era código morto e foi removida.
 
 There used to be a second, older webhook route at `src/app/api/webhooks/stripe/route.ts` that wrote to a separate `subscriptions` table (keyed off `session.metadata.supabase_user_id` instead of `client_reference_id`). That table was never read anywhere in the app — `plan.ts` only ever queries `profiles` — so it was dead code left over from an earlier iteration (predating the `profiles`-based plan system) and has been removed. If a Stripe webhook URL was ever pointed at `/api/webhooks/stripe` in the Stripe dashboard, it needs to be repointed to `/api/stripe/webhook`.
 
