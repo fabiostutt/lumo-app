@@ -25,6 +25,9 @@ const sizeTokens = {
   Small: { height: 40, px: 12, radius: 8, fontSize: 18, fontWeight: 600, letterSpacing: "0px" },
 };
 
+// Valores em hex puro (sem var(--token,...)) são estados (hover/active/disabled
+// de variantes não-Primary) para os quais nenhum token existente no código
+// tem o mesmo valor — não inventamos nome de token sem confirmar no Figma.
 const variantTokens: Record<
   ButtonVariant,
   Record<
@@ -46,24 +49,27 @@ const variantTokens: Record<
   >
 > = {
   Primary: {
-    default: { bg: "#212121", color: "#FAFAFA", hoverBg: "#616161", activeBg: "#616161", disabledBg: "#EEEEEE", disabledColor: "#9E9E9E" },
-    Danger: { bg: "#991515", color: "#FBE8E8", hoverBg: "#610D0D", activeBg: "#FBE8E8", activeColor: "#610D0D", disabledBg: "#FBE8E8", disabledColor: "#610D0D" },
-    Destructive: { bg: "#212121", color: "#FAFAFA", hoverBg: "#616161", activeBg: "#616161", disabledBg: "#EEEEEE", disabledColor: "#9E9E9E" },
+    default: { bg: "var(--button-primary-surface-enabled,#212121)", color: "var(--button-primary-content-enabled,#fafafa)", hoverBg: "#616161", activeBg: "#616161", disabledBg: "var(--button-primary-surface-disabled,#eee)", disabledColor: "var(--button-primary-content-disabled,#9e9e9e)" },
+    Danger: { bg: "var(--feedback-danger-strong,#991515)", color: "var(--feedback-danger-subtlest,#fbe8e8)", hoverBg: "var(--feedback-danger-strongest,#610d0d)", activeBg: "var(--feedback-danger-subtlest,#fbe8e8)", activeColor: "var(--feedback-danger-strongest,#610d0d)", disabledBg: "var(--feedback-danger-subtlest,#fbe8e8)", disabledColor: "var(--feedback-danger-strongest,#610d0d)" },
+    Destructive: { bg: "var(--button-primary-surface-enabled,#212121)", color: "var(--button-primary-content-enabled,#fafafa)", hoverBg: "#616161", activeBg: "#616161", disabledBg: "var(--button-primary-surface-disabled,#eee)", disabledColor: "var(--button-primary-content-disabled,#9e9e9e)" },
   },
   Secondary: {
-    default: { bg: "#FAFAFA", color: "#212121", hoverBg: "#EEEEEE", activeBg: "#EEEEEE", disabledBg: "#9E9E9E", disabledColor: "#616161" },
-    Danger: { bg: "#FAFAFA", color: "#212121", hoverBg: "#EEEEEE", activeBg: "#EEEEEE", disabledBg: "#9E9E9E", disabledColor: "#616161" },
-    Destructive: { bg: "#FAFAFA", color: "#212121", hoverBg: "#EEEEEE", activeBg: "#EEEEEE", disabledBg: "#9E9E9E", disabledColor: "#616161" },
+    default: { bg: "var(--button-secondary-surface-enabled,#fafafa)", color: "var(--button-secondary-content-enabled,#212121)", hoverBg: "#eeeeee", activeBg: "#eeeeee", disabledBg: "#9e9e9e", disabledColor: "#616161" },
+    Danger: { bg: "var(--button-secondary-surface-enabled,#fafafa)", color: "var(--button-secondary-content-enabled,#212121)", hoverBg: "#eeeeee", activeBg: "#eeeeee", disabledBg: "#9e9e9e", disabledColor: "#616161" },
+    Destructive: { bg: "var(--button-secondary-surface-enabled,#fafafa)", color: "var(--button-secondary-content-enabled,#212121)", hoverBg: "#eeeeee", activeBg: "#eeeeee", disabledBg: "#9e9e9e", disabledColor: "#616161" },
   },
   Tertiary: {
-    default: { bg: "#EEEEEE", color: "#212121", hoverBg: "#E0E0E0", activeBg: "#BDBDBD", disabledBg: "#FAFAFA", disabledColor: "#9E9E9E" },
-    Danger: { bg: "#EEEEEE", color: "#212121", hoverBg: "#E0E0E0", activeBg: "#BDBDBD", disabledBg: "#FAFAFA", disabledColor: "#9E9E9E" },
-    Destructive: { bg: "#FFFFFF", color: "#D71D1D", border: "1px solid #EE9E9E", hoverBg: "#FFFFFF", hoverBorder: "1px solid #D71D1D", activeBg: "#FBE8E8", activeBorder: "1px solid #D71D1D", disabledBg: "#FFFFFF", disabledColor: "#EE9E9E", disabledBorder: "1px solid #EE9E9E" },
+    default: { bg: "var(--button-tertiary-surface-enabled,#eee)", color: "var(--button-tertiary-content-enabled,#212121)", hoverBg: "#e0e0e0", activeBg: "#bdbdbd", disabledBg: "#fafafa", disabledColor: "#9e9e9e" },
+    Danger: { bg: "var(--button-tertiary-surface-enabled,#eee)", color: "var(--button-tertiary-content-enabled,#212121)", hoverBg: "#e0e0e0", activeBg: "#bdbdbd", disabledBg: "#fafafa", disabledColor: "#9e9e9e" },
+    // Esta combinação (Tertiary + Destructive) é visualmente o "Button/Danger
+    // Secondary" do Figma (branco, borda #ee9e9e, texto #d71d1d), documentado
+    // no CLAUDE.md como existente mas sem uso no código até então.
+    Destructive: { bg: "var(--button-danger-secondary-surface-enabled,#fff)", color: "var(--button-danger-secondary-content-enabled,#d71d1d)", border: "1px solid var(--button-danger-secondary-border,#ee9e9e)", hoverBg: "#ffffff", hoverBorder: "1px solid #d71d1d", activeBg: "var(--feedback-danger-subtlest,#fbe8e8)", activeBorder: "1px solid #d71d1d", disabledBg: "#ffffff", disabledColor: "#ee9e9e", disabledBorder: "1px solid #ee9e9e" },
   },
   Outline: {
-    default: { bg: "#FAFAFA", color: "#212121", border: "1px solid #757575", hoverBg: "#FAFAFA", activeBg: "#EEEEEE", disabledBg: "#FAFAFA", disabledColor: "#9E9E9E", disabledBorder: "1px solid #BDBDBD" },
-    Danger: { bg: "#FAFAFA", color: "#212121", border: "1px solid #757575", hoverBg: "#FAFAFA", activeBg: "#EEEEEE", disabledBg: "#FAFAFA", disabledColor: "#9E9E9E", disabledBorder: "1px solid #BDBDBD" },
-    Destructive: { bg: "#FAFAFA", color: "#212121", border: "1px solid #757575", hoverBg: "#FAFAFA", activeBg: "#EEEEEE", disabledBg: "#FAFAFA", disabledColor: "#9E9E9E", disabledBorder: "1px solid #BDBDBD" },
+    default: { bg: "var(--button-outline-surface-enabled,#fafafa)", color: "var(--button-outline-content-enabled,#212121)", border: "1px solid var(--button-outline-border,#757575)", hoverBg: "var(--button-outline-surface-enabled,#fafafa)", activeBg: "#eeeeee", disabledBg: "var(--button-outline-surface-enabled,#fafafa)", disabledColor: "#9e9e9e", disabledBorder: "1px solid #bdbdbd" },
+    Danger: { bg: "var(--button-outline-surface-enabled,#fafafa)", color: "var(--button-outline-content-enabled,#212121)", border: "1px solid var(--button-outline-border,#757575)", hoverBg: "var(--button-outline-surface-enabled,#fafafa)", activeBg: "#eeeeee", disabledBg: "var(--button-outline-surface-enabled,#fafafa)", disabledColor: "#9e9e9e", disabledBorder: "1px solid #bdbdbd" },
+    Destructive: { bg: "var(--button-outline-surface-enabled,#fafafa)", color: "var(--button-outline-content-enabled,#212121)", border: "1px solid var(--button-outline-border,#757575)", hoverBg: "var(--button-outline-surface-enabled,#fafafa)", activeBg: "#eeeeee", disabledBg: "var(--button-outline-surface-enabled,#fafafa)", disabledColor: "#9e9e9e", disabledBorder: "1px solid #bdbdbd" },
   },
 };
 

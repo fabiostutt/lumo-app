@@ -18,7 +18,7 @@ export default function BottomSheet({
       }`}
     >
       <div
-        className="absolute inset-0 bg-[#212121]/80 backdrop-blur-[4px]"
+        className="absolute inset-0 bg-[var(--overlay-base,#212121cc)] backdrop-blur-[4px]"
         onClick={onClose}
         aria-hidden="true"
       />

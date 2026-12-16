@@ -38,8 +38,8 @@ export default async function RootLayout({ children }: LayoutProps) {
 
   return (
     <html lang="pt-BR" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-neutral-200">
-        <div className="mx-auto flex min-h-screen w-full max-w-[430px] flex-col overflow-x-hidden bg-white shadow-xl">
+      <body className="min-h-full flex flex-col bg-[var(--color-root-3,#e5e5e5)]">
+        <div className="mx-auto flex min-h-screen w-full max-w-[430px] flex-col overflow-x-hidden bg-[var(--surface-base,white)] shadow-xl">
           <VocabularyProvider area={area}>
             <ProGateProvider gateState={gateState}>
               <PageTransition>{children}</PageTransition>

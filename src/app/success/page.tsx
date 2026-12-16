@@ -26,10 +26,10 @@ function SuccessInner() {
       }}
     >
       <div style={{ width: "100%", maxWidth: 400, textAlign: "center" }}>
-        <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 8, color: "#212121" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 8, color: "var(--content-base,#212121)" }}>
           Assinatura confirmada!
         </h1>
-        <p style={{ fontSize: 16, color: "#757575", marginBottom: 40 }}>
+        <p style={{ fontSize: 16, color: "var(--content-strongest,#757575)", marginBottom: 40 }}>
           Bem-vindo ao Lumo Pro.
         </p>
         <Link href={destination}>

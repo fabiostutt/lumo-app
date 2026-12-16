@@ -199,7 +199,7 @@ function QuickActionButton({
       <div
         className={`relative flex h-[48px] w-[80px] items-center justify-center rounded-[var(--border-radius-lg,16px)] border-solid ${
           primary
-            ? "bg-[var(--surface-strongest,#212121)] border-[length:var(--border-width-primary,0.5px)] border-[var(--border-base,#757575)] text-white"
+            ? "bg-[var(--surface-strongest,#212121)] border-[length:var(--border-width-primary,0.5px)] border-[var(--border-base,#757575)] text-[color:var(--content-subtle,white)]"
             : "bg-[var(--surface-subtle,#fafafa)] border-[length:var(--border-width-xxs,1px)] border-[var(--border-subtlest,#eee)] text-[color:var(--content-base,#212121)]"
         }`}
       >
@@ -438,7 +438,7 @@ function NextMeetingCard({
           }`}
           aria-label="Opções"
         >
-          <OptionsIcon size={24} className="text-white" />
+          <OptionsIcon size={24} className="text-[color:var(--content-subtle,white)]" />
         </button>
       </div>
       <a

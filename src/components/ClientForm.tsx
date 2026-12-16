@@ -88,7 +88,7 @@ export default function ClientForm({
       />
 
       {state && "error" in state && state.error && state.error !== "cpf_duplicate" && (
-        <p className="text-[14px] leading-[24px] tracking-[-0.2px] text-[#d71d1d]">{state.error}</p>
+        <p className="text-[14px] leading-[24px] tracking-[-0.2px] text-[color:var(--input-error-supporting-text,#d71d1d)]">{state.error}</p>
       )}
 
       <div className="flex w-full flex-col gap-[var(--stacks-gap-vertical,8px)]">
